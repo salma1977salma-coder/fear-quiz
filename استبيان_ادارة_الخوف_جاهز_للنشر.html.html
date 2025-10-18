@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>اختبر نفسك - استبيان ادارة الخوف</title>
+<style>
+  :root{--bg:#ffffff;--fg:#111827;--muted:#6b7280;--brand:#2563eb;--card:#f8fafc;--ok:#16a34a;--mid:#f59e0b;--high:#dc2626;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,Arial;line-height:1.7}
+  .wrap{max-width:900px;margin:0 auto;padding:24px}
+  header{background:linear-gradient(180deg,#eff6ff,#ffffff);padding:24px;border-radius:16px;border:1px solid #e5e7eb;margin-bottom:24px}
+  h1{margin:0 0 8px;font-size:28px}
+  p.lead{margin:0;color:var(--muted)}
+  .card{background:var(--card);border:1px solid #e5e7eb;border-radius:16px;padding:16px;margin-bottom:16px}
+  .q-title{font-weight:600;margin-bottom:12px}
+  .opts{display:flex;gap:12px;flex-wrap:wrap}
+  label.opt{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:10px 12px;cursor:pointer}
+  input[type=radio]{accent-color:var(--brand)}
+  .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+  button{border:0;border-radius:12px;padding:12px 16px;cursor:pointer;font-weight:600}
+  .primary{background:var(--brand);color:#fff}
+  .secondary{background:#e5e7eb;color:#111827}
+  .muted{background:#f3f4f6;color:#374151}
+  .result{display:none;border:2px dashed #d1d5db;border-radius:16px;padding:16px;margin-top:16px}
+  .badge{display:inline-block;padding:.25rem .6rem;border-radius:999px;font-weight:700;margin-inline-start:8px}
+  .ok{background:#dcfce7;color:#065f46}
+  .mid{background:#fef3c7;color:#92400e}
+  .high{background:#fee2e2;color:#991b1b}
+  .note{font-size:14px;color:#6b7280}
+  footer{margin:32px 0 8px;color:#6b7280;font-size:14px;text-align:center}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>اختبر نفسك - استبيان ادارة الخوف</h1>
+      <p class="lead">اجب عن الاسئلة التالية لمعرفة مستوى قدرتك على ادارة الخوف لديك. النتيجة تظهر مباشرة بعد الضغط على زر عرض النتيجة.</p>
+    </header>
+    <form id="quiz" novalidate></form>
+    <div class="actions">
+      <button type="button" class="primary" id="show">عرض النتيجة</button>
+      <button type="reset" class="secondary" id="resetBtn">مسح الاجابات</button>
+      <button type="button" class="muted" id="share">نسخ رابط هذه الصفحة</button>
+    </div>
+    <section class="result" id="resultBox" aria-live="polite">
+      <h2 style="margin-top:0">نتيجتك</h2>
+      <div id="scoreLine" class="note"></div>
+      <div id="levelLine" style="margin-top:8px"></div>
+      <div id="advice" style="margin-top:8px"></div>
+    </section>
+    <footer>استبيان تعليمي عام لاغراض التوعية فقط</footer>
+  </div>
+
+<script>
+const questions=[
+"اشعر بالتوتر عندما اواجه مواقف جديدة",
+"اتجنب التحدث امام الجمهور خوفا من الخطأ",
+"افكر كثيرا في النتائج السلبية قبل البدء باي مهمة",
+"اشعر اني قد افشل حتى مع الاستعداد الجيد",
+"اتراجع عن بعض الفرص بسبب الخوف من الفشل",
+"افقد هدوئي عند مواجهة موقف ضاغط",
+"اخشى تقييم الاخرين لادائي في الانشطة",
+"الوم نفسي بشكل مبالغ عند ارتكاب خطأ بسيط",
+"اشعر بالخوف عند التفكير في المستقبل",
+"اجد صعوبة في اتخاذ قرار بسبب الخوف من العواقب"
+];
+const opts=[{label:"نادرا",value:1},{label:"احيانا",value:2},{label:"دائما",value:3}];
+const form=document.getElementById("quiz");
+
+questions.forEach((q,i)=>{
+  const card=document.createElement("div");card.className="card";
+  const t=document.createElement("div");t.className="q-title";t.textContent=(i+1)+". "+q;card.appendChild(t);
+  const g=document.createElement("div");g.className="opts";
+  opts.forEach(o=>{const l=document.createElement("label");l.className="opt";
+    const input=document.createElement("input");input.type="radio";input.name="q"+(i+1);input.value=o.value;input.required=true;
+    const s=document.createElement("span");s.textContent=o.label;
+    l.appendChild(input);l.appendChild(s);g.appendChild(l);
+  });
+  card.appendChild(g);form.appendChild(card);
+});
+
+function calc(){
+  let total=0;
+  for(let i=1;i<=10;i++){const sel=form.querySelector('input[name="q'+i+'"]:checked');if(!sel){return null;} total+=parseInt(sel.value,10);}
+  return total;
+}
+function interpret(total){
+  if(total<=15){return{level:"مستوى الخوف منخفض",cls:"ok",emoji:"✅",tip:"استمر على الوعي الذاتي والتنفس العميق ونمط حياة متوازن."};}
+  if(total<=22){return{level:"مستوى الخوف متوسط",cls:"mid",emoji:"🟨",tip:"درّب التفكير الواقعي وابدأ بالمواجهة التدريجية واطلب دعما عند الحاجة."};}
+  return{level:"مستوى الخوف مرتفع",cls:"high",emoji:"⚠️",tip:"ابدأ بخطوات صغيرة منتظمة مع تمارين الاسترخاء وفكر في استشارة مختص اذا استمر الاثر."};
+}
+
+const showBtn=document.getElementById("show");
+const resetBtn=document.getElementById("resetBtn");
+const shareBtn=document.getElementById("share");
+const resultBox=document.getElementById("resultBox");
+const scoreLine=document.getElementById("scoreLine");
+const levelLine=document.getElementById("levelLine");
+const advice=document.getElementById("advice");
+
+showBtn.addEventListener("click",()=>{
+  const total=calc();
+  if(total===null){alert("يرجى الاجابة عن جميع الاسئلة ثم الضغط على عرض النتيجة");return;}
+  const it=interpret(total);
+  scoreLine.textContent="المجموع: "+total+" من 30";
+  levelLine.innerHTML="التقييم: <span class='badge "+it.cls+"'>"+it.emoji+" "+it.level+"</span>";
+  advice.textContent="نصيحة: "+it.tip;
+  resultBox.style.display="block";
+  resultBox.scrollIntoView({behavior:"smooth"});
+});
+resetBtn.addEventListener("click",()=>{resultBox.style.display="none";});
+shareBtn.addEventListener("click",async()=>{
+  try{await navigator.clipboard.writeText(location.href);alert("تم نسخ رابط هذه الصفحة الى الحافظة");}
+  catch(e){alert("لم يتم النسخ تلقائيا. انسخ الرابط يدويا من شريط العنوان.");}
+});
+</script>
+</body>
+</html>
